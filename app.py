@@ -170,7 +170,7 @@ def doctor_dashboard():
     # Doctor's current patients, most urgent first
     sql = """
         SELECT a.admission_id, p.first_name, p.last_name, r.room_number,
-               s.level_name, a.admit_date
+               s.level_name, a.admit_date, a.reason
         FROM Admission a
         JOIN Patient p ON a.patient_id = p.patient_id
         LEFT JOIN Room r ON a.room_id = r.room_id
@@ -389,7 +389,7 @@ def patient_chart(admission_id):
 def template_helpers():
     def fmt_dt(value, pattern="%m/%d %I:%M %p"):
         return value.strftime(pattern) if isinstance(value, datetime) else (value or "")
-    return {"fmt_dt": fmt_dt}
+    return {"fmt_dt": fmt_dt, "now": datetime.now()}
 
 
 if __name__ == "__main__":

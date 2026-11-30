@@ -2,15 +2,18 @@
 {% block title %}My Patients{% endblock %}
 {% block content %}
 <h1>My Patients</h1>
-<div class="card">
+<div class="card patient-list">
   <table>
     <thead>
       <tr><th>Patient</th><th>Room</th><th>Severity</th><th>Admitted</th><th></th></tr>
     </thead>
     <tbody>
       {% for p in patients %}
-        <tr>
-          <td>{{ p.first_name }} {{ p.last_name }}</td>
+        <tr class="row-{{ p.level_name|lower }}">
+          <td>
+            <div class="pname">{{ p.first_name }} {{ p.last_name }}</div>
+            <div class="preason">{{ p.reason }}</div>
+          </td>
           <td>{{ p.room_number }}</td>
           <td><span class="sev sev-{{ p.level_name|lower }}">{{ p.level_name }}</span></td>
           <td>{{ fmt_dt(p.admit_date) }}</td>

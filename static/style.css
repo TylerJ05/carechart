@@ -69,3 +69,17 @@ input:focus, select:focus { outline: 2px solid var(--teal); border-color: var(--
 .login p.hint { color: var(--muted); font-size: 0.85rem; text-align: center; }
 
 pre.error { background: #fff1f2; border: 1px solid #fecdd3; color: #9f1239; padding: 14px; border-radius: 8px; white-space: pre-wrap; }
+
+/* Patient dashboards: colored stripe on each row by severity */
+.patient-list tr.row-critical td:first-child { box-shadow: inset 5px 0 0 var(--critical); }
+.patient-list tr.row-high td:first-child { box-shadow: inset 5px 0 0 var(--high); }
+.patient-list tr.row-moderate td:first-child { box-shadow: inset 5px 0 0 var(--moderate); }
+.patient-list tr.row-low td:first-child { box-shadow: inset 5px 0 0 var(--low); }
+.patient-list tbody td { padding-top: 14px; padding-bottom: 14px; }
+.patient-list tbody td:first-child { padding-left: 18px; }
+.patient-list tbody td:not(:first-child) { white-space: nowrap; }
+main:has(.patient-list) { max-width: 1180px; }
+
+.pname { font-weight: 600; }
+.preason { color: var(--muted); font-size: 0.85rem; margin-top: 2px; font-weight: 400; }
+.overdue { color: var(--critical); font-weight: 600; }
