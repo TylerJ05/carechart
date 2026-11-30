@@ -4,26 +4,17 @@
 
 -- Seed data does NOT need its own tables. It is just INSERT statements that
 -- put fake rows into the same 9 tables that schema.sql created.
---
 -- Insert in the same order the tables were created, so every foreign key
 -- points to a row that already exists. Because the tables were just created,
 -- AUTO_INCREMENT ids start at 1 and go up in the order rows are inserted.
 -- The comments next to each row show the id it will get, so you can see
 -- which numbers to use in the later tables.
 --
--- DATES: instead of fixed dates, admissions and vitals use things like
---     NOW() - INTERVAL 2 DAY      (= "2 days ago")
---     NOW() - INTERVAL 3 HOUR     (= "3 hours ago")
--- That way the data always looks current, no matter what day the professor
--- runs this file, and the "no vitals in 4 hours" report always has results.
--- ============================================================================
 
 USE carechart;
 
 
--- ---------------------------------------------------------------------------
 -- 1. Department
--- ---------------------------------------------------------------------------
 INSERT INTO Department (name, floor) VALUES
 ('Emergency',  1),   -- department_id 1
 ('Cardiology', 2),   -- department_id 2
@@ -31,12 +22,10 @@ INSERT INTO Department (name, floor) VALUES
 ('Surgery',    4);   -- department_id 4
 
 
--- ---------------------------------------------------------------------------
 -- 2. Staff
 -- Every test account uses the password:  password123
 -- (Passwords are stored as plain text to keep this school project simple.
 --  A real hospital system would store hashed passwords instead.)
--- ---------------------------------------------------------------------------
 INSERT INTO Staff (first_name, last_name, role, department_id, email, phone, username, password) VALUES
 -- Doctors
 ('Sarah', 'Smith', 'Doctor', 1, 'ssmith@carechart.test', '203-555-0101', 'drsmith', 'password123'),  -- staff_id 1
@@ -48,9 +37,7 @@ INSERT INTO Staff (first_name, last_name, role, department_id, email, phone, use
 ('Grace', 'Kim',   'Nurse',  3, 'gkim@carechart.test',   '203-555-0203', 'nkim', 'password123');  -- staff_id 6
 
 
--- ---------------------------------------------------------------------------
 -- 3. Room
--- ---------------------------------------------------------------------------
 INSERT INTO Room (room_number, department_id, capacity) VALUES
 ('ER-101', 1, 1),   -- room_id 1
 ('ER-102', 1, 1),   -- room_id 2
@@ -63,11 +50,9 @@ INSERT INTO Room (room_number, department_id, capacity) VALUES
 ('S-402',  4, 1);   -- room_id 9
 
 
--- ---------------------------------------------------------------------------
 -- 4. Patient
 -- Patients with no allergies leave the column out, so it uses the
 -- DEFAULT 'None' from the table.  Patients 6, 7 and 12 are kids (Pediatrics).
--- ---------------------------------------------------------------------------
 INSERT INTO Patient (first_name, last_name, date_of_birth, gender, phone, allergies) VALUES
 ('Michael',  'Johnson',  '1985-04-12', 'Male',   '203-555-1001', 'Peanuts'),      -- patient_id 1
 ('Linda',    'Garcia',   '1972-09-30', 'Female', '203-555-1002', 'None'),         -- patient_id 2
@@ -83,11 +68,9 @@ INSERT INTO Patient (first_name, last_name, date_of_birth, gender, phone, allerg
 ('Olivia',   'Jackson',  '2018-10-11', 'Female', '203-555-1012', 'None');         -- patient_id 12
 
 
--- ---------------------------------------------------------------------------
 -- 5. Severity
 -- severity_id is NOT auto increment in this table, so we type the ids.
 -- priority 1 = most urgent (used for sorting the dashboards).
--- ---------------------------------------------------------------------------
 INSERT INTO Severity (severity_id, level_name, priority, description) VALUES
 (1, 'Critical', 1, 'Constant monitoring'),
 (2, 'High',     2, 'Check vitals every hour'),
@@ -95,9 +78,7 @@ INSERT INTO Severity (severity_id, level_name, priority, description) VALUES
 (4, 'Low',      4, 'Check vitals every 8 hours');
 
 
--- ---------------------------------------------------------------------------
 -- 6. Medication
--- ---------------------------------------------------------------------------
 INSERT INTO Medication (name, dosage_unit) VALUES
 ('Acetaminophen', 'mg'),   -- medication_id 1  (pain / fever)
 ('Ibuprofen',     'mg'),   -- medication_id 2  (pain / swelling)
@@ -111,7 +92,6 @@ INSERT INTO Medication (name, dosage_unit) VALUES
 ('Ondansetron',   'mg');   -- medication_id 10 (nausea)
 
 
--- ---------------------------------------------------------------------------
 -- 7. Admission
 -- Columns: patient, room, doctor, nurse, severity, admit_date, discharge_date, reason
 --   Doctors: 1 = Smith, 2 = Patel, 3 = Lopez
@@ -122,7 +102,6 @@ INSERT INTO Medication (name, dosage_unit) VALUES
 -- Admissions 11-15: already went home (for the length-of-stay report)
 -- Repeat visits: patient 3 (admissions 3 and 11), patient 2 (2 and 14),
 --                patient 6 (6 and 15)
--- ---------------------------------------------------------------------------
 INSERT INTO Admission (patient_id, room_id, doctor_id, nurse_id, severity_id, admit_date, discharge_date, reason) VALUES
 -- Currently admitted
 (1,  1, 1, 4, 1, NOW() - INTERVAL 1 DAY,   NULL, 'Severe allergic reaction'),            -- admission_id 1
@@ -143,7 +122,6 @@ INSERT INTO Admission (patient_id, room_id, doctor_id, nurse_id, severity_id, ad
 (6,  7, 3, 6, 3, NOW() - INTERVAL 90 DAY, NOW() - INTERVAL 87 DAY, 'Asthma attack');     -- admission_id 15
 
 
--- ---------------------------------------------------------------------------
 -- 8. Vitals
 -- Columns: admission, nurse, recorded_at, temp (F), heart rate,
 --          systolic BP, diastolic BP, oxygen %
@@ -154,7 +132,6 @@ INSERT INTO Admission (patient_id, room_id, doctor_id, nurse_id, severity_id, ad
 --   admission 7  - last reading 9 hours ago
 --   admission 9  - no vitals at all yet
 -- Everyone else still admitted has a reading within the last 4 hours.
--- ---------------------------------------------------------------------------
 INSERT INTO Vitals (admission_id, nurse_id, recorded_at, temperature, heart_rate, systolic_bp, diastolic_bp, oxygen_level) VALUES
 -- Admission 1: allergic reaction (Critical) - getting better over time
 (1, 4, NOW() - INTERVAL 20 HOUR, 99.8, 128,  88, 55, 89),

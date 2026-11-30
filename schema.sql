@@ -1,13 +1,8 @@
--- ============================================================================
 -- CareChart - Database Schema
 -- CSC335 Database Systems | Tyler Jackson and Tony Branham-Wiggins
--- ============================================================================
---
 -- Each table's design (columns, types, rules) is copied from our
 -- "CareChart Table Design" doc as comments. Write the CREATE TABLE statement
 -- under each one. They are listed in the order they must be created: a table
--- has to exist before another table's FOREIGN KEY can point to it.
--- ============================================================================
 
 DROP DATABASE IF EXISTS carechart;
 CREATE DATABASE carechart;
@@ -41,7 +36,7 @@ CREATE TABLE Room (
     room_number VARCHAR(10) NOT NULL UNIQUE,
     department_id INT,
     capacity INT NOT NULL,
-    CHECK (capacity > 0),
+    CHECK (capacity >= 0),
     FOREIGN KEY (department_id) REFERENCES Department(department_id)
 );
 
