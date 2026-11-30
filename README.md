@@ -19,8 +19,10 @@ CareChart has two kinds of users (personas), and each one sees a different scree
 ```
 carechart/
 ├── app.py              # All screens (routes) and the SQL queries
-├── schema.sql          # Builds the database: CREATE TABLE for our 9 tables
-├── seed.sql            # Fills the tables with fake test data
+├── database/           # Everything SQL in one place
+│   ├── schema.sql      #   builds the database: CREATE TABLE for our 9 tables
+│   ├── seed.sql        #   fills the tables with fake test data
+│   └── demo_queries.sql #  before/after queries used in our presentation demo
 ├── requirements.txt    # Python packages
 ├── package.json        # Lets you start the app with `npm start`
 ├── start.js            # Used by `npm start`: finds Python on Mac or Windows
@@ -67,8 +69,8 @@ Type `exit` to get back to the normal terminal.
 From inside the `carechart` folder, run these **one at a time**:
 
 ```bash
-mysql -u root -p < schema.sql
-mysql -u root -p < seed.sql
+mysql -u root -p < database/schema.sql
+mysql -u root -p < database/seed.sql
 ```
 
 `schema.sql` builds the 9 tables and `seed.sql` fills them with fake data.
@@ -131,7 +133,7 @@ its permissions stay in place.
   full path, for example:
   `"C:\Program Files\MySQL\MySQL Server 9.1\bin\mysql" -u root -p`
   (check your version folder with `dir "C:\Program Files\MySQL"`).
-- **Use Command Prompt, not PowerShell,** for `mysql -u root -p < schema.sql`.
+- **Use Command Prompt, not PowerShell,** for `mysql -u root -p < database/schema.sql`.
   PowerShell does not understand the `<`.
 
 ### Mac note
@@ -186,8 +188,8 @@ always treated as data, never as SQL code, which protects against SQL injection.
 
 | Done | Where (`app.py`) | What the query does | SQL used | Owner |
 |------|------------------|---------------------|----------|-------|
-| [x] | `schema.sql` | Builds the 9 tables | CREATE TABLE, keys, CHECK | |
-| [x] | `seed.sql` | Fills the tables with fake data | INSERT | |
+| [x] | `database/schema.sql` | Builds the 9 tables | CREATE TABLE, keys, CHECK | |
+| [x] | `database/seed.sql` | Fills the tables with fake data | INSERT | |
 | [x] | `login()` | Finds the staff member by username | SELECT ... WHERE | |
 | [x] | `doctor_dashboard()` | Doctor's current patients, most urgent first | JOIN, LEFT JOIN, IS NULL, ORDER BY | |
 | [x] | `nurse_dashboard()` | Nurse's patients with allergies and last vitals time | JOIN, scalar subquery, MAX | |
@@ -201,6 +203,14 @@ always treated as data, never as SQL code, which protects against SQL injection.
 | [x] | `reports()` | Current patients per department and severity | GROUP BY, COUNT | |
 | [x] | `reports()` | Average length of stay per department | GROUP BY, AVG, DATEDIFF | |
 | [x] | `reports()` | Patients with no vitals in the last 4 hours | NOT IN subquery, INTERVAL | |
+
+## Demo queries
+
+`database/demo_queries.sql` holds the queries we run in MySQL Workbench during the
+presentation. Each one is run before and after an action in the app (writing a
+prescription, discharging a patient, recording vitals) to show the database changing.
+Open it in Workbench with File > Open SQL Script, run `USE carechart;`, then run one
+query at a time.
 
 ## Security notes
 
