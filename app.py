@@ -2,9 +2,7 @@
 CareChart - patient care system for doctors and nurses.
 CSC335 Database Systems final project
 Tyler Jackson and Tony Branham-Wiggins
-
 Built from the Flask + MySQL sample.
-All queries use %s placeholders to prevent SQL injection.
 """
 
 import os
@@ -15,10 +13,8 @@ import mysql.connector
 from flask import Flask, abort, flash, redirect, render_template, request, session, url_for
 
 app = Flask(__name__)
-# Secret key for the login session
 app.secret_key = os.environ.get("SECRET_KEY", "dev-only-change-me")
 
-# Database connection settings
 DB_CONFIG = {
     "host": os.environ.get("DB_HOST", "127.0.0.1"),
     "port": int(os.environ.get("DB_PORT", "3306")),
@@ -28,9 +24,7 @@ DB_CONFIG = {
 }
 
 
-# ---------------------------------------------------------------------------
 # Database helpers
-# ---------------------------------------------------------------------------
 
 def get_connection():
     return mysql.connector.connect(**DB_CONFIG)
@@ -85,9 +79,7 @@ def database_error(err):
     return render_template("error.html", message=str(err)), 500
 
 
-# ---------------------------------------------------------------------------
 # Form helpers
-# ---------------------------------------------------------------------------
 
 def form_int(name):
     """Read a whole number from the form."""
@@ -101,12 +93,9 @@ def form_float(name):
     return float(value) if value else None
 
 
-# ---------------------------------------------------------------------------
 # Login
-# ---------------------------------------------------------------------------
 
 def login_required(role=None):
-    """Require login, optionally for one role (Doctor or Nurse)."""
     def decorator(view):
         @wraps(view)
         def wrapped(*args, **kwargs):
@@ -160,9 +149,7 @@ def logout():
     return redirect(url_for("login"))
 
 
-# ---------------------------------------------------------------------------
 # Doctor screens
-# ---------------------------------------------------------------------------
 
 @app.route("/doctor")
 @login_required("Doctor")
@@ -275,9 +262,7 @@ def reports():
     )
 
 
-# ---------------------------------------------------------------------------
 # Nurse screens
-# ---------------------------------------------------------------------------
 
 @app.route("/nurse")
 @login_required("Nurse")
@@ -323,10 +308,7 @@ def record_vitals(admission_id):
     return redirect(url_for("patient_chart", admission_id=admission_id))
 
 
-# ---------------------------------------------------------------------------
 # Patient chart (shared by doctors and nurses)
-# ---------------------------------------------------------------------------
-
 @app.route("/admission/<int:admission_id>")
 @login_required()
 def patient_chart(admission_id):

@@ -2,6 +2,24 @@
 {% block title %}Log in{% endblock %}
 {% block content %}
 <div class="card login">
+  <div class="login-top">
+    {# Hospital icon: a building with a medical cross, drawn with simple shapes #}
+    <svg class="hospital-icon" viewBox="0 0 64 64" aria-hidden="true">
+      <rect x="10" y="24" width="44" height="34" rx="3" fill="#1a9e8f"/>   <!-- building -->
+      <rect x="21" y="8" width="22" height="20" rx="3" fill="#12324a"/>    <!-- top section -->
+      <rect x="30" y="11" width="4" height="14" rx="1" fill="#fff"/>       <!-- cross (up/down) -->
+      <rect x="25" y="16" width="14" height="4" rx="1" fill="#fff"/>       <!-- cross (left/right) -->
+      <rect x="15" y="30" width="7" height="6" rx="1" fill="#fff"/>        <!-- windows -->
+      <rect x="42" y="30" width="7" height="6" rx="1" fill="#fff"/>
+      <rect x="15" y="41" width="7" height="6" rx="1" fill="#fff"/>
+      <rect x="42" y="41" width="7" height="6" rx="1" fill="#fff"/>
+      <rect x="27" y="42" width="10" height="16" rx="1" fill="#fff"/>      <!-- door -->
+    </svg>
+
+    {# Today's date, e.g. "Tuesday, December 1, 2026" #}
+    <div class="login-date">{{ now.strftime('%A, %B ') ~ now.day ~ now.strftime(', %Y') }}</div>
+  </div>
+
   <h1>Staff Log In</h1>
   <form method="post" action="{{ url_for('login') }}">
     <div class="fields">
@@ -16,6 +34,5 @@
     </div>
     <button class="btn" type="submit">Log in</button>
   </form>
-  <p class="hint">Doctors and nurses see different screens after logging in.</p>
 </div>
 {% endblock %}
