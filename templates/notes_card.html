@@ -1,0 +1,26 @@
+<div class="card notes">
+  <h2>Doctor's Notes</h2>
+
+  {# Only doctors can write a note. Nurses can read them. #}
+  {% if session.role == 'Doctor' %}
+    <form method="post" action="{{ url_for('add_note', admission_id=admission_id) }}">
+      <textarea id="note_text" name="note_text" rows="8" maxlength="500" required
+                placeholder="Write a note about this patient..."></textarea>
+      <button class="btn" type="submit">Save Note</button>
+    </form>
+  {% endif %}
+
+  {# Saved notes show here, newest first #}
+  {% if notes %}
+    <ul class="note-list">
+      {% for n in notes %}
+        <li>
+          <p>{{ n.note_text }}</p>
+          <span>{{ n.doctor_name }} · {{ fmt_dt(n.created_at) }}</span>
+        </li>
+      {% endfor %}
+    </ul>
+  {% elif session.role == 'Nurse' %}
+    <p class="empty">No notes yet.</p>
+  {% endif %}
+</div>

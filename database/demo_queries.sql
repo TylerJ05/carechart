@@ -98,6 +98,23 @@ ORDER BY a.admission_id;
 
 
 -- ----------------------------------------------------------------------------
+-- DEMO 4: Doctor writes a note  (app runs an INSERT)
+-- In the app: log in as drsmith, open Daniel Taylor's chart (admission 9),
+-- type a note in Doctor's Notes, and click Save Note.
+-- Before: 0 rows.  After: 1 row, created_at = the time you clicked
+-- (filled in by DEFAULT CURRENT_TIMESTAMP).
+-- ----------------------------------------------------------------------------
+SELECT n.note_id, p.first_name, p.last_name, n.note_text, n.created_at,
+       CONCAT(doc.first_name, ' ', doc.last_name) AS doctor_name
+FROM DoctorNote n
+JOIN Admission a ON n.admission_id = a.admission_id
+JOIN Patient p ON a.patient_id = p.patient_id
+JOIN Staff doc ON n.doctor_id = doc.staff_id
+WHERE n.admission_id = 9
+ORDER BY n.created_at DESC, n.note_id DESC;
+
+
+-- ----------------------------------------------------------------------------
 -- BONUS: The database rejects impossible data (CHECK constraint)
 -- Run this one on its own. Expected: "Check constraint ... is violated",
 -- and nothing is saved (run 3b again: no new row).

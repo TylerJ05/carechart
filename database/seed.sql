@@ -216,3 +216,15 @@ INSERT INTO Prescription (admission_id, doctor_id, medication_id, dose, frequenc
 (13, 3, 3,  250.00, 'Every 8 hours',    NOW() - INTERVAL 20 DAY, NOW() - INTERVAL 19 DAY),
 (14, 1, 2,  600.00, 'Every 6 hours',    NOW() - INTERVAL 45 DAY, NOW() - INTERVAL 40 DAY),
 (15, 3, 6,    2.50, 'Every 6 hours',    NOW() - INTERVAL 90 DAY, NOW() - INTERVAL 87 DAY);
+
+
+-- 10. DoctorNote
+-- Columns: admission, doctor, note, created_at
+-- The doctor on each note is the admission's attending doctor.
+INSERT INTO DoctorNote (admission_id, doctor_id, note_text, created_at) VALUES
+(1, 1, 'Started epinephrine and IV fluids. Breathing improved within the hour. Keep on constant monitoring overnight.', NOW() - INTERVAL 20 HOUR),
+(1, 1, 'Swelling is down and oxygen is back above 95%. If stable tonight, lower severity to High tomorrow.', NOW() - INTERVAL 2 HOUR),
+(2, 1, 'X-ray confirms a clean break of the left leg. Orthopedics consult requested. Pain controlled with morphine.', NOW() - INTERVAL 8 HOUR),
+(3, 2, 'Day 2 after heart attack. Chest pain resolved. Continue aspirin and metoprolol and watch heart rate closely.', NOW() - INTERVAL 12 HOUR),
+(6, 3, 'Responding well to albuterol. Lungs sound clearer this morning. Parent updated on the plan.', NOW() - INTERVAL 3 HOUR),
+(8, 1, 'Incision healing well with no sign of infection. Encourage walking twice a day.', NOW() - INTERVAL 1 DAY);

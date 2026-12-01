@@ -36,6 +36,11 @@
     {% endif %}
   </div>
 
+  {# Doctors see the notes panel on the right side #}
+  {% if session.role == 'Doctor' %}
+    {% include "notes_card.html" %}
+  {% endif %}
+
   {% if session.role == 'Nurse' %}
   <div class="card">
     <h2>Record Vitals</h2>
@@ -52,6 +57,11 @@
   </div>
   {% endif %}
 </div>
+
+{# Nurses can read the doctor's notes below the vitals form #}
+{% if session.role == 'Nurse' %}
+  {% include "notes_card.html" %}
+{% endif %}
 
 <div class="card">
   <h2>Prescriptions</h2>

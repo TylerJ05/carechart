@@ -213,6 +213,21 @@ def discharge(admission_id):
     return redirect(url_for("doctor_dashboard"))
 
 
+@app.route("/admission/<int:admission_id>/notes", methods=["POST"])
+@login_required("Doctor")
+def add_note(admission_id):
+    # Save a new doctor's note (created_at fills in the current time by itself)
+    sql = """
+        INSERT INTO DoctorNote (admission_id, doctor_id, note_text)
+        VALUES (%s, %s, %s)
+    """
+    note = request.form.get("note_text", "").strip()
+    if note:
+        execute(sql, (admission_id, session["staff_id"], note))
+        flash("Note saved.", "success")
+    return redirect(url_for("patient_chart", admission_id=admission_id))
+
+
 @app.route("/reports")
 @login_required("Doctor")
 def reports():
@@ -353,6 +368,16 @@ def patient_chart(admission_id):
         ORDER BY CASE WHEN rx.end_date IS NULL THEN 0 ELSE 1 END, rx.start_date DESC
     """
 
+    # Doctor's notes, newest first
+    notes_sql = """
+        SELECT n.note_text, n.created_at,
+               CONCAT(doc.first_name, ' ', doc.last_name) AS doctor_name
+        FROM DoctorNote n
+        JOIN Staff doc ON n.doctor_id = doc.staff_id
+        WHERE n.admission_id = %s
+        ORDER BY n.created_at DESC, n.note_id DESC
+    """
+
     admission = query_one(admission_sql, (admission_id,))
     if admission_sql and admission is None:
         abort(404)
@@ -363,6 +388,7 @@ def patient_chart(admission_id):
         admission=admission,
         vitals=query_all(vitals_sql, (admission_id,)),
         prescriptions=query_all(rx_sql, (admission_id,)),
+        notes=query_all(notes_sql, (admission_id,)),
     )
 
 

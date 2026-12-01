@@ -91,3 +91,11 @@ body:has(.login) { background: linear-gradient(160deg, #e8f5f3 0%, #f4f7f9 55%);
 .login-top { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-bottom: 16px; }
 .hospital-icon { width: 72px; height: 72px; }
 .login-date { background: var(--light); color: var(--navy); font-size: 0.85rem; font-weight: 600; padding: 4px 12px; border-radius: 999px; }
+
+/* Doctor's notes on the patient chart */
+textarea { width: 100%; min-height: 190px; padding: 10px 12px; border: 1px solid #e6dfc8; border-radius: 8px; background: #fffdf5; font: inherit; font-size: 0.95rem; line-height: 1.6; resize: vertical; margin-bottom: 10px; }
+textarea:focus { outline: 2px solid var(--teal); border-color: var(--teal); }
+.note-list { list-style: none; margin: 16px 0 0; padding: 0; max-height: 300px; overflow-y: auto; }
+.note-list li { padding: 10px 0; border-top: 1px solid var(--line); }
+.note-list p { margin: 0 0 4px; }
+.note-list span { color: var(--muted); font-size: 0.8rem; }

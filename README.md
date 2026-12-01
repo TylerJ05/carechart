@@ -10,9 +10,9 @@ Built with Python (Flask) and MySQL, starting from the professor's Flask + MySQL
 CareChart has two kinds of users (personas), and each one sees a different screen:
 
 - **Doctors** see their current patients sorted by severity (Critical first), open a
-  patient's chart, write prescriptions, discharge patients, and view summary reports.
+  patient's chart, write prescriptions and notes, discharge patients, and view summary reports.
 - **Nurses** see the patients assigned to them, with allergies and the time of each
-  patient's last vitals check, and record new vitals readings.
+  patient's last vitals check, record new vitals readings, and read the doctor's notes.
 
 ## Project layout
 
@@ -20,7 +20,7 @@ CareChart has two kinds of users (personas), and each one sees a different scree
 carechart/
 ├── app.py              # All screens (routes) and the SQL queries
 ├── database/           # Everything SQL in one place
-│   ├── schema.sql      #   builds the database: CREATE TABLE for our 9 tables
+│   ├── schema.sql      #   builds the database: CREATE TABLE for our 10 tables
 │   ├── seed.sql        #   fills the tables with fake test data
 │   └── demo_queries.sql #  before/after queries used in our presentation demo
 ├── requirements.txt    # Python packages
@@ -32,7 +32,8 @@ carechart/
     ├── login.html      #   login screen
     ├── doctor.html     #   Doctor: my patients, sorted by severity
     ├── nurse.html      #   Nurse: my assigned patients
-    ├── patient.html    #   Shared: patient chart (vitals, prescriptions)
+    ├── patient.html    #   Shared: patient chart (vitals, prescriptions, notes)
+    ├── notes_card.html #   Doctor's notes panel, used on the patient chart
     ├── prescribe.html  #   Doctor: write a prescription
     ├── reports.html    #   Doctor: summary reports
     └── error.html      #   shown if the database returns an error
@@ -73,7 +74,7 @@ mysql -u root -p < database/schema.sql
 mysql -u root -p < database/seed.sql
 ```
 
-`schema.sql` builds the 9 tables and `seed.sql` fills them with fake data.
+`schema.sql` builds the 10 tables and `seed.sql` fills them with fake data.
 No message after the password means it worked.
 
 Then log back in with `mysql -u root -p` and give the app's user access to
@@ -171,6 +172,7 @@ setup is different. Set any of them as an environment variable to override it.
 | Admission    | One row per hospital stay: links a patient to a room, doctor, nurse, and severity |
 | Vitals       | Temperature, heart rate, blood pressure, and oxygen readings over time |
 | Prescription | Which medication, dose, and how often, for an admission |
+| DoctorNote   | Notes a doctor writes on a patient's chart, with the time they were written |
 
 **Integrity rules:** primary keys, foreign keys, `NOT NULL`, `UNIQUE`, `DEFAULT`,
 and `CHECK` constraints (for example, temperature must be 90 to 110 °F and a
@@ -178,7 +180,7 @@ discharge date can't be before the admit date).
 
 **Seed data:** 4 departments, 9 rooms, 6 staff, 12 patients, 10 medications,
 15 admissions (10 still admitted, 5 discharged), 28 vitals readings, and
-22 prescriptions. Dates are set relative to the current time (for example,
+22 prescriptions, and 6 doctor's notes. Dates are set relative to the current time (for example,
 `NOW() - INTERVAL 2 DAY`), so the data always looks recent.
 
 ## SQL queries
@@ -188,7 +190,7 @@ always treated as data, never as SQL code, which protects against SQL injection.
 
 | Done | Where (`app.py`) | What the query does | SQL used | Owner |
 |------|------------------|---------------------|----------|-------|
-| [x] | `database/schema.sql` | Builds the 9 tables | CREATE TABLE, keys, CHECK | |
+| [x] | `database/schema.sql` | Builds the 10 tables | CREATE TABLE, keys, CHECK | |
 | [x] | `database/seed.sql` | Fills the tables with fake data | INSERT | |
 | [x] | `login()` | Finds the staff member by username | SELECT ... WHERE | |
 | [x] | `doctor_dashboard()` | Doctor's current patients, most urgent first | JOIN, LEFT JOIN, IS NULL, ORDER BY | |
@@ -200,6 +202,8 @@ always treated as data, never as SQL code, which protects against SQL injection.
 | [x] | `prescribe()` | Saves a new prescription | INSERT | |
 | [x] | `discharge()` | Sets the discharge date (own patients only) | UPDATE ... WHERE | |
 | [x] | `record_vitals()` | Saves a new vitals reading | INSERT | |
+| [x] | `add_note()` | Saves a new doctor's note | INSERT | |
+| [x] | `patient_chart()` | Doctor's notes, newest first | JOIN, ORDER BY ... DESC | |
 | [x] | `reports()` | Current patients per department and severity | GROUP BY, COUNT | |
 | [x] | `reports()` | Average length of stay per department | GROUP BY, AVG, DATEDIFF | |
 | [x] | `reports()` | Patients with no vitals in the last 4 hours | NOT IN subquery, INTERVAL | |
@@ -208,7 +212,7 @@ always treated as data, never as SQL code, which protects against SQL injection.
 
 `database/demo_queries.sql` holds the queries we run in MySQL Workbench during the
 presentation. Each one is run before and after an action in the app (writing a
-prescription, discharging a patient, recording vitals) to show the database changing.
+prescription, discharging a patient, recording vitals, writing a note) to show the database changing.
 Open it in Workbench with File > Open SQL Script, run `USE carechart;`, then run one
 query at a time.
 

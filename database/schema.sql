@@ -115,3 +115,13 @@ CREATE TABLE Prescription (
     FOREIGN KEY (medication_id) REFERENCES Medication(medication_id)
 );
 
+
+CREATE TABLE DoctorNote (
+    note_id INT AUTO_INCREMENT PRIMARY KEY,
+    admission_id INT NOT NULL,
+    doctor_id INT NOT NULL,
+    note_text VARCHAR(500) NOT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (admission_id) REFERENCES Admission(admission_id),
+    FOREIGN KEY (doctor_id) REFERENCES Staff(staff_id)
+);
