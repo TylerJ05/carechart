@@ -345,7 +345,7 @@ def patient_chart(admission_id):
         WHERE a.admission_id = %s
     """
 
-    # Vitals history, newest first
+    # Vitals history
     vitals_sql = """
         SELECT v.recorded_at, v.temperature, v.heart_rate, v.systolic_bp,
                v.diastolic_bp, v.oxygen_level,
